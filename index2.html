@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teddy Day Surprise 🧸</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #fdf0d5; overflow-x: hidden; margin: 0; }
+        .font-handwriting { font-family: 'Dancing Script', cursive; }
+        .glass { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 40px; }
+        .float-anim { animation: floating 3s infinite ease-in-out; }
+        @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .puzzle-box { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; border: 2px dashed rgba(127, 85, 57, 0.3); }
+        .puzzle-box:hover { transform: translateY(-5px) scale(1.05); background: rgba(255, 255, 255, 0.5); }
+        .hidden-page { display: none; }
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#fdf0d5] via-[#e6ccb2] to-[#b08968] min-h-screen flex items-center justify-center p-4">
+
+    <div id="page1" class="w-full max-w-md text-center glass p-10 fade-in">
+        <div class="text-8xl mb-6 float-anim">🧸</div>
+        <h1 class="font-handwriting text-5xl md:text-6xl mb-4 font-bold text-[#582f0e]">Happy Teddy Day!</h1>
+        <p id="mainDesc" class="text-[#7f5539] text-lg mb-8 font-medium">Will you be my Teddy Bear forever? 🥺</p>
+        <div class="flex flex-col gap-4 items-center">
+            <button id="btnYes" onclick="goToPuzzle()" class="bg-[#8b5e3c] hover:bg-[#582f0e] text-white font-bold py-4 px-12 rounded-full shadow-xl text-2xl transition-all active:scale-95">Yes, I will! ❤️</button>
+            <button id="btnNo" onclick="moveNo()" class="text-[#7f5539] opacity-90 text-sm underline">No</button>
+        </div>
+    </div>
+
+    <div id="page2" class="hidden-page w-full max-w-2xl text-center glass p-8 md:p-12 fade-in">
+        <h2 class="font-handwriting text-5xl mb-2 text-[#582f0e]">Yay! You said YES!</h2>
+        <p class="mb-8 text-[#7f5539] italic">Find the hidden Teddy! It's in a different box every time... 😉</p>
+        
+        <div id="boxesContainer" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            </div>
+        
+        <p id="puzzleHint" class="mt-8 font-bold text-lg min-h-[1.5em] text-[#8b5e3c]"></p>
+    </div>
+
+    <div id="page3" class="hidden-page w-full max-w-md text-center glass p-12 fade-in border-4 border-white">
+        <div class="text-9xl mb-6">🧸✨</div>
+        <h1 class="font-handwriting text-6xl font-bold mb-4 text-[#582f0e]">Found It!</h1>
+        <div class="bg-white/50 p-6 rounded-3xl shadow-inner mb-6">
+            <p class="text-xl font-semibold italic text-[#7f5539]">"Just like this teddy, I promise to be by your side forever. Happy Teddy Day!"</p>
+        </div>
+        <div class="flex items-center justify-center gap-2 text-[#582f0e] font-bold">
+            <span>🍕 Pizza Date</span> • <span>🧸 Lots of Hugs</span>
+        </div>
+    </div>
+
+    <script>
+        let noCount = 0;
+        let winningBoxIndex = 0;
+
+        function moveNo() {
+            noCount++;
+            const btnYes = document.getElementById('btnYes');
+            const mainDesc = document.getElementById('mainDesc');
+            btnYes.style.transform = `scale(${1 + (noCount * 0.4)})`;
+            const messages = ["Think again... 🥺", "Try that again? 😂", "You have to say Yes!", "No more 'No' button!"];
+            mainDesc.innerText = messages[Math.min(noCount - 1, messages.length - 1)];
+            if(noCount > 3) document.getElementById('btnNo').style.display = 'none';
+        }
+
+        function goToPuzzle() {
+            document.getElementById('page1').classList.add('hidden-page');
+            document.getElementById('page2').classList.remove('hidden-page');
+            generateBoxes();
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#8b4513', '#f4a460'] });
+        }
+
+        // --- NEW RANDOMIZER LOGIC ---
+        function generateBoxes() {
+            const container = document.getElementById('boxesContainer');
+            container.innerHTML = ''; // Clear previous
+            winningBoxIndex = Math.floor(Math.random() * 4); // Random number between 0 and 3
+
+            for (let i = 0; i < 4; i++) {
+                const box = document.createElement('div');
+                box.className = "puzzle-box glass p-10 text-6xl rounded-3xl flex items-center justify-center";
+                box.innerHTML = "🎁";
+                box.onclick = () => checkPuzzle(box, i === winningBoxIndex);
+                container.appendChild(box);
+            }
+        }
+
+        function checkPuzzle(element, isCorrect) {
+            const hint = document.getElementById('puzzleHint');
+            if (isCorrect) {
+                element.innerHTML = "🧸";
+                element.style.background = "#fff";
+                element.classList.add('float-anim');
+                hint.innerText = "Bingo! You found me! 🎉";
+                
+                // Celebration
+                let duration = 3 * 1000;
+                let end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#8b4513', '#f4a460'] });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#8b4513', '#f4a460'] });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+
+                setTimeout(() => {
+                    document.getElementById('page2').classList.add('hidden-page');
+                    document.getElementById('page3').classList.remove('hidden-page');
+                }, 2000);
+            } else {
+                element.innerHTML = "❌";
+                element.style.opacity = "0.4";
+                element.style.pointerEvents = "none";
+                hint.innerText = "Empty! Keep looking... 😋";
+            }
+        }
+    </script>
+</body>
+</html>
